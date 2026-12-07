@@ -376,6 +376,13 @@
       color: var(--text-main);
       font-weight: 500;
       font-size: 0.95rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .local-phone {
+      color: var(--gold-light);
+      font-size: 0.9rem;
+      font-weight: 600;
       margin-bottom: 0.8rem;
     }
 
@@ -608,6 +615,7 @@
         <div>
           <h3>Barber Shop Maestro (Local 1)</h3>
           <p class="local-addr">📍 C. Grecia, 20, 30203 Cartagena, Murcia</p>
+          <p class="local-phone">📞 WhatsApp: +34 614 36 75 72</p>
           <div class="hours-box">
             <p><strong>Lun – Jue:</strong> 09:15–15:00 y 17:00–21:00</p>
             <p><strong>Viernes:</strong> 09:15–21:00</p>
@@ -625,13 +633,14 @@
         <div>
           <h3>Barberia Maestro 2 Cartagena</h3>
           <p class="local-addr">📍 Callejón Cartagena de Indias, 2, 30300 Cartagena, Murcia</p>
+          <p class="local-phone">📞 WhatsApp: +34 666 21 57 90</p>
           <div class="hours-box">
             <p><strong>Lunes a Domingo:</strong> 09:30–14:00 y 16:00–21:00</p>
             <p><strong>Atención:</strong> Trato cercano, apto para niños y pago con tarjeta/NFC o efectivo.</p>
           </div>
         </div>
         <div class="local-actions">
-          <a href="https://maps.app.goo.gl/eCLSsX47qPRAy3hY6?g_st=ac" target="_blank" rel="noopener" class="btn btn-outline">Ver en Google Maps</a>
+          <a href="https://maps.app.goo.gl/WufHKSCWvvyybHpY8" target="_blank" rel="noopener" class="btn btn-outline">Ver en Google Maps</a>
           <button class="btn btn-gold" onclick="selectLocalAndScroll('Barberia Maestro 2 — Callejón Cartagena de Indias, 2')">Reservar aquí</button>
         </div>
       </article>
@@ -642,7 +651,7 @@
     <div class="section-header">
       <span>Cita Rápida</span>
       <h2>Reserva Tu Cita por WhatsApp</h2>
-      <p>Completa los datos y se abrirá WhatsApp con tu solicitud preparada para enviar al <strong>+34 614 36 75 72</strong>.</p>
+      <p id="bookingHint">Completa los datos y se abrirá WhatsApp con tu solicitud preparada para enviar al local elegido.</p>
     </div>
 
     <form class="booking-box" id="bookingForm">
@@ -650,8 +659,8 @@
         <div class="form-group">
           <label for="localSelect">1. Elige el local</label>
           <select id="localSelect" required>
-            <option value="Barber Shop Maestro — C. Grecia, 20">Barber Shop Maestro (C. Grecia, 20)</option>
-            <option value="Barberia Maestro 2 — Callejón Cartagena de Indias, 2">Barberia Maestro 2 (Callejón Cartagena de Indias, 2)</option>
+            <option value="Barber Shop Maestro — C. Grecia, 20">Barber Shop Maestro (C. Grecia, 20) — +34 614 36 75 72</option>
+            <option value="Barberia Maestro 2 — Callejón Cartagena de Indias, 2">Barberia Maestro 2 (Callejón Cartagena de Indias, 2) — +34 666 21 57 90</option>
           </select>
         </div>
 
@@ -696,12 +705,25 @@
   </section>
 
   <footer>
-    <p><strong>BARBER SHOP MAESTRO</strong> — Cartagena, Murcia • Teléfono / WhatsApp: <a href="https://wa.me/34614367572" target="_blank" rel="noopener">+34 614 36 75 72</a></p>
+    <p>
+      <strong>BARBER SHOP MAESTRO</strong> — Cartagena, Murcia •
+      Local 1 WhatsApp: <a href="https://wa.me/34614367572" target="_blank" rel="noopener">+34 614 36 75 72</a> •
+      Local 2 WhatsApp: <a href="https://wa.me/34666215790" target="_blank" rel="noopener">+34 666 21 57 90</a>
+    </p>
     <p style="margin-top:0.35rem;">Local 1: C. Grecia, 20 • Local 2: Callejón Cartagena de Indias, 2</p>
   </footer>
 
   <script>
-    const WHATSAPP_NUMBER = "34614367572";
+    const LOCAL_NUMBERS = {
+      "Barber Shop Maestro — C. Grecia, 20": {
+        wa: "34614367572",
+        display: "+34 614 36 75 72"
+      },
+      "Barberia Maestro 2 — Callejón Cartagena de Indias, 2": {
+        wa: "34666215790",
+        display: "+34 666 21 57 90"
+      }
+    };
 
     const services = [
       {
@@ -756,12 +778,17 @@
     const clientName = document.getElementById("clientName");
     const summaryBox = document.getElementById("summaryBox");
     const feedbackMsg = document.getElementById("feedbackMsg");
+    const bookingHint = document.getElementById("bookingHint");
 
     // Set default date to tomorrow
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     dateInput.min = new Date().toISOString().split("T")[0];
     dateInput.value = tomorrow.toISOString().split("T")[0];
+
+    function getSelectedLocalConfig() {
+      return LOCAL_NUMBERS[localSelect.value] || LOCAL_NUMBERS["Barber Shop Maestro — C. Grecia, 20"];
+    }
 
     function renderServices(filter = "all") {
       const filtered = filter === "all" ? services : services.filter(s => s.category === filter);
@@ -826,9 +853,12 @@
 
     function updateSummary() {
       const nombre = clientName.value.trim() || "—";
+      const cfg = getSelectedLocalConfig();
+      bookingHint.innerHTML = `Completa los datos y se abrirá WhatsApp con tu solicitud preparada para enviar al <strong>${cfg.display}</strong>.`;
       summaryBox.innerHTML = `
         <strong>Resumen de solicitud:</strong><br/>
         Local: <strong>${localSelect.value}</strong><br/>
+        WhatsApp destino: <strong>${cfg.display}</strong><br/>
         Servicio: <strong>${serviceSelect.value}</strong><br/>
         Fecha y hora: <strong>${dateInput.value || "—"}</strong> a las <strong>${selectedSlot}</strong><br/>
         Nombre: <strong>${nombre}</strong>
@@ -849,9 +879,10 @@
 
     document.getElementById("bookingForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const cfg = getSelectedLocalConfig();
       const msg = buildMessage();
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-      feedbackMsg.textContent = "Abriendo WhatsApp con tu solicitud preparada...";
+      const url = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(msg)}`;
+      feedbackMsg.textContent = `Abriendo WhatsApp al ${cfg.display} con tu solicitud preparada...`;
       window.open(url, "_blank", "noopener");
     });
 
